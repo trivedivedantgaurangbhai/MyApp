@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_screen">#F1F5F9</color>
+    <color name="primary_indigo">#4F46E5</color>
+    <color name="text_header">#312E81</color>
+    <color name="border_default">#CBD5E1</color>
+    <color name="text_primary">#1E293B</color>
+    <color name="text_secondary">#64748B</color>
+    <color name="text_hint">#94A3B8</color>
+    <color name="white">#FFFFFF</color>
+</resources>
