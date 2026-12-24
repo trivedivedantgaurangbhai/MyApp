@@ -1,6 +1,8 @@
 package com.example.loginapp;
 
 import android.content.Intent;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Patterns;
@@ -12,18 +14,27 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.android.material.snackbar.Snackbar;
-
 public class ForgotPasswordActivity extends AppCompatActivity {
 
-    EditText emailEt, newPasswordEt, confirmNewPasswordEt;
-    Button resetPasswordBtn;
-    TextView backToLoginTv;
+    public EditText emailEt, newPasswordEt, confirmNewPasswordEt;
+    public Button resetPasswordBtn;
+    public TextView backToLoginTv;
+    public SQLiteDatabase db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_forgot_password);
+
+        db = openOrCreateDatabase("LoginApp", MODE_PRIVATE, null);
+
+        String createTableQuery = "CREATE TABLE IF NOT EXISTS users (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "username TEXT, " +
+                "email TEXT, " +
+                "contact TEXT, " +
+                "password TEXT)";
+        db.execSQL(createTableQuery);
 
         emailEt = findViewById(R.id.email);
         newPasswordEt = findViewById(R.id.newPassword);
@@ -79,14 +90,24 @@ public class ForgotPasswordActivity extends AppCompatActivity {
             confirmNewPasswordEt.requestFocus();
             return;
         } else {
-            Snackbar.make(view, "Password Reset Successful", Snackbar.LENGTH_SHORT)
-                    .setAction("OK", actionView ->
-                            Toast.makeText(ForgotPasswordActivity.this, "Password Reset Successful", Toast.LENGTH_SHORT).show()
-                    )
-                    .show();
+            Cursor cursor = db.rawQuery(
+                    "SELECT * FROM users WHERE email = ?",
+                    new String[]{email}
+            );
 
-            Intent intent = new Intent(ForgotPasswordActivity.this, MainActivity.class);
-            startActivity(intent);
+            if (cursor.getCount() > 0) {
+                cursor.close();
+                String updateQuery = "UPDATE users SET password = ? WHERE email = ?";
+                db.execSQL(updateQuery, new Object[]{newPassword, email});
+
+                Toast.makeText(ForgotPasswordActivity.this, "Password Reset Successful", Toast.LENGTH_SHORT).show();
+
+                Intent intent = new Intent(ForgotPasswordActivity.this, MainActivity.class);
+                startActivity(intent);
+            } else {
+                cursor.close();
+                Toast.makeText(ForgotPasswordActivity.this, "Invalid Email: User not found", Toast.LENGTH_SHORT).show();
+            }
         }
     }
 }

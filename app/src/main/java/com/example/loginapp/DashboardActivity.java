@@ -11,7 +11,7 @@ import com.google.android.material.snackbar.Snackbar;
 
 public class DashboardActivity extends AppCompatActivity {
 
-    Button productBtn, updatePasswordBtn, logoutBtn;
+    public Button productBtn, updatePasswordBtn, logoutBtn;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
