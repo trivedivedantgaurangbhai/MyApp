@@ -1,6 +1,8 @@
 package com.example.loginapp;
 
 import android.content.Intent;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Patterns;
@@ -12,18 +14,27 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.android.material.snackbar.Snackbar;
-
 public class SignUpActivity extends AppCompatActivity {
 
-    EditText usernameEt, emailEt, contactEt, passwordEt, confirmPasswordEt;
-    Button signUpBtn;
-    TextView loginTv;
+    public EditText usernameEt, emailEt, contactEt, passwordEt, confirmPasswordEt;
+    public Button signUpBtn;
+    public TextView loginTv;
+    public SQLiteDatabase db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_sign_up);
+
+        db = openOrCreateDatabase("LoginApp", MODE_PRIVATE, null);
+
+        String createTableQuery = "CREATE TABLE IF NOT EXISTS users (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "username TEXT, " +
+                "email TEXT, " +
+                "contact TEXT, " +
+                "password TEXT)";
+        db.execSQL(createTableQuery);
 
         usernameEt = findViewById(R.id.username);
         emailEt = findViewById(R.id.email);
@@ -113,14 +124,24 @@ public class SignUpActivity extends AppCompatActivity {
             confirmPasswordEt.requestFocus();
             return;
         } else {
-            Snackbar.make(view, "Sign Up Successful", Snackbar.LENGTH_SHORT)
-                    .setAction("OK", actionView ->
-                            Toast.makeText(SignUpActivity.this, "Sign Up Successful", Toast.LENGTH_SHORT).show()
-                    )
-                    .show();
+            Cursor cursor = db.rawQuery(
+                    "SELECT * FROM users WHERE username = ? OR email = ?",
+                    new String[]{username, email}
+            );
 
-            Intent intent = new Intent(SignUpActivity.this, DashboardActivity.class);
-            startActivity(intent);
+            if (cursor.getCount() > 0) {
+                cursor.close();
+                Toast.makeText(SignUpActivity.this, "Invalid user: Username or Email already exists", Toast.LENGTH_SHORT).show();
+            } else {
+                cursor.close();
+                String insertQuery = "INSERT INTO users (username, email, contact, password) VALUES (?, ?, ?, ?)";
+                db.execSQL(insertQuery, new Object[]{username, email, contact, password});
+
+                Toast.makeText(SignUpActivity.this, "User Created Successfully", Toast.LENGTH_SHORT).show();
+
+                Intent intent = new Intent(SignUpActivity.this, DashboardActivity.class);
+                startActivity(intent);
+            }
         }
     }
 }

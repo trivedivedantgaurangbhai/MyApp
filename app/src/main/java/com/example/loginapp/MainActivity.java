@@ -1,6 +1,8 @@
 package com.example.loginapp;
 
 import android.content.Intent;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Patterns;
@@ -12,18 +14,27 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.android.material.snackbar.Snackbar;
-
 public class MainActivity extends AppCompatActivity {
 
-    EditText emailEt, passwordEt;
-    Button loginBtn;
-    TextView signUpTv, forgotPasswordTv;
+    public EditText emailEt, passwordEt;
+    public Button loginBtn;
+    public TextView signUpTv, forgotPasswordTv;
+    public SQLiteDatabase db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
+        db = openOrCreateDatabase("LoginApp", MODE_PRIVATE, null);
+
+        String createTableQuery = "CREATE TABLE IF NOT EXISTS users (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "username TEXT, " +
+                "email TEXT, " +
+                "contact TEXT, " +
+                "password TEXT)";
+        db.execSQL(createTableQuery);
 
         emailEt = findViewById(R.id.email);
         passwordEt = findViewById(R.id.password);
@@ -71,14 +82,25 @@ public class MainActivity extends AppCompatActivity {
             passwordEt.requestFocus();
             return;
         } else {
-            Snackbar.make(view, "Login Successful", Snackbar.LENGTH_SHORT)
-                    .setAction("OK", actionView ->
-                            Toast.makeText(MainActivity.this, "Login Successful", Toast.LENGTH_SHORT).show()
-                    )
-                    .show();
+            Cursor cursor = db.rawQuery(
+                    "SELECT * FROM users WHERE email = ? AND password = ?",
+                    new String[]{email, password}
+            );
 
-            Intent intent = new Intent(MainActivity.this, DashboardActivity.class);
-            startActivity(intent);
+            if (cursor.getCount() > 0) {
+                cursor.close();
+                Toast.makeText(MainActivity.this, "Login Successful", Toast.LENGTH_SHORT).show();
+
+                Intent intent = new Intent(MainActivity.this, DashboardActivity.class);
+                startActivity(intent);
+            } else {
+                cursor.close();
+                Toast.makeText(MainActivity.this, "Invalid Email or Password", Toast.LENGTH_SHORT).show();
+            }
         }
     }
 }
+
+//Name : Vedant Trivedi
+//Collage : DDU
+//Number : 9664745543
