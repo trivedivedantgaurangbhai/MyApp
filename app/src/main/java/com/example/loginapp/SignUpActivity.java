@@ -122,7 +122,6 @@ public class SignUpActivity extends AppCompatActivity {
         if (!password.equals(confirmPassword)) {
             confirmPasswordEt.setError("Passwords do not match");
             confirmPasswordEt.requestFocus();
-            return;
         } else {
             Cursor cursor = db.rawQuery(
                     "SELECT * FROM users WHERE username = ? OR email = ?",

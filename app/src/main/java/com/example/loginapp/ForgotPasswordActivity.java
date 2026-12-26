@@ -88,7 +88,6 @@ public class ForgotPasswordActivity extends AppCompatActivity {
         if (!newPassword.equals(confirmNewPassword)) {
             confirmNewPasswordEt.setError("Passwords do not match");
             confirmNewPasswordEt.requestFocus();
-            return;
         } else {
             Cursor cursor = db.rawQuery(
                     "SELECT * FROM users WHERE email = ?",

@@ -80,7 +80,6 @@ public class MainActivity extends AppCompatActivity {
         if (password.length() < 6) {
             passwordEt.setError("Password must be at least 6 characters");
             passwordEt.requestFocus();
-            return;
         } else {
             Cursor cursor = db.rawQuery(
                     "SELECT * FROM users WHERE email = ? AND password = ?",
@@ -100,7 +99,3 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 }
-
-//Name : Vedant Trivedi
-//Collage : DDU
-//Number : 9664745543
